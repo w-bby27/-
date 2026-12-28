@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { keyOf } from "@/lib/documents";
-import { formatDate } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
 import type { Lang, LegalDoc } from "@/lib/types";
+import { DualDate } from "./DualDate";
 import { ReferenceNumber } from "./ReferenceNumber";
 import { StatusBadge } from "./StatusBadge";
 
@@ -24,7 +24,7 @@ export function DocumentRow({ doc, lang }: { doc: LegalDoc; lang: Lang }) {
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
           <StatusBadge status={doc.status} lang={lang} />
           <span>{t.topics[doc.topic]}</span>
-          <time dateTime={doc.issued}>{formatDate(doc.issued, lang)}</time>
+          <DualDate iso={doc.issued} lang={lang} />
         </div>
       </div>
     </li>
