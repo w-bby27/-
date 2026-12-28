@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #eef2f1;
+  --color-surface: #ffffff;
+  --color-ink: #13201f;
+  --color-muted: #51615f;
+  --color-line: #cfd9d7;
+  --color-law: #0d4f4a;
+  --color-circular: #8a4510;
+  --color-decision: #4a3982;
+  --color-ok: #1c6b3a;
+  --color-warn: #855300;
+  --color-stop: #a32626;
+  --font-body: var(--font-plex), Tahoma, sans-serif;
+  --font-display: var(--font-alexandria), Tahoma, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 1.5rem;
+  }
+  body {
+    @apply bg-page font-body text-ink leading-relaxed;
+  }
+  h1, h2, h3 {
+    @apply font-display text-balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-law);
+    outline-offset: 2px;
+  }
+  button, summary {
+    cursor: pointer;
+  }
+}
+
+/* Outside the layers so it wins over the text-size utilities. */
+[lang="ar"] :is(h1, h2, h3) {
+  line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+  }
+}

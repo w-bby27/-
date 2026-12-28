@@ -1,0 +1,55 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { getDictionary } from "@/lib/i18n";
+import type { Lang } from "@/lib/types";
+import { Container } from "./Container";
+import { Icon } from "./Icon";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { NavLinks } from "./NavLinks";
+
+export function SiteHeader({ lang }: { lang: Lang }) {
+  const t = getDictionary(lang);
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
+  return (
+    <header className="border-b border-line bg-surface print:hidden">
+      <Container className="flex min-h-18 items-center gap-2 py-3">
+        <Link
+          href={`/${lang}`}
+          onClick={close}
+          className="me-auto flex min-h-11 items-center gap-2 font-display text-lg font-bold text-law"
+        >
+          <Icon name="document" className="size-7" />
+          {t.siteName}
+        </Link>
+        <nav aria-label={t.mainNav} className="hidden lg:block">
+          <NavLinks lang={lang} />
+        </nav>
+        <LanguageSwitch lang={lang} />
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={t.menu}
+          onClick={() => setOpen(!open)}
+          className="grid size-11 place-items-center rounded-md border border-line lg:hidden"
+        >
+          <Icon name={open ? "close" : "menu"} />
+        </button>
+      </Container>
+      <nav
+        id="mobile-menu"
+        aria-label={t.mainNav}
+        hidden={!open}
+        className="border-t border-line lg:hidden"
+      >
+        <Container className="py-2">
+          <NavLinks lang={lang} vertical onNavigate={close} />
+        </Container>
+      </nav>
+    </header>
+  );
+}
