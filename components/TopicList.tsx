@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { documents, TOPICS } from "@/lib/documents";
+import { TOPICS } from "@/lib/documents";
 import { formatNumber } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
-import type { Lang } from "@/lib/types";
+import type { Lang, LegalDoc } from "@/lib/types";
 
-export function TopicList({ lang }: { lang: Lang }) {
+export function TopicList({ documents, lang }: { documents: LegalDoc[]; lang: Lang }) {
   const t = getDictionary(lang);
   return (
     <ul className="divide-y divide-line border-y border-line">

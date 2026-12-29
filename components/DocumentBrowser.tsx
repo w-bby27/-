@@ -1,20 +1,21 @@
 "use client";
 
-import { documents, documentsOfType } from "@/lib/documents";
 import { formatNumber } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
 import { filterDocuments } from "@/lib/search";
-import type { DocType, Lang } from "@/lib/types";
+import type { DocType, Lang, LegalDoc } from "@/lib/types";
 import { DocumentList } from "./DocumentList";
 import { EmptyResults } from "./EmptyResults";
 import { FilterBar } from "./FilterBar";
 import { useFilters } from "./useFilters";
 
+type Props = { documents: LegalDoc[]; lang: Lang; type?: DocType };
+
 /** Filters plus results. Without a type it covers every document. */
-export function DocumentBrowser({ lang, type }: { lang: Lang; type?: DocType }) {
+export function DocumentBrowser({ documents, lang, type }: Props) {
   const t = getDictionary(lang);
   const { filters, change, clear, active } = useFilters();
-  const source = type ? documentsOfType(type) : documents;
+  const source = type ? documents.filter((doc) => doc.type === type) : documents;
   const years = [...new Set(source.map((doc) => doc.year))].sort((a, b) => b - a);
   const results = filterDocuments(source, type ? { ...filters, type: "" } : filters);
 

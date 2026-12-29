@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArticleText } from "@/components/ArticleText";
 import { Container } from "@/components/Container";
 import { ContentsList } from "@/components/ContentsList";
@@ -11,19 +11,20 @@ import { SectionTitle } from "@/components/SectionTitle";
 import { StatusBadge } from "@/components/StatusBadge";
 import { StatusNotice } from "@/components/StatusNotice";
 import { TYPE_TEXT } from "@/components/typeStyles";
-import { documents, findDocument, slugOf } from "@/lib/documents";
+import { findByNumber, findDocument, keyOf } from "@/lib/documents";
 import { formatReference } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
+import { loadDocuments } from "@/lib/loadDocuments";
 import type { Lang } from "@/lib/types";
 
 type Props = { params: Promise<{ lang: Lang; type: string; slug: string }> };
 
-export const generateStaticParams = () =>
-  documents.map((doc) => ({ type: doc.type, slug: slugOf(doc) }));
+// Rendered per request, so changes in Supabase show straight away.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, type, slug } = await params;
-  const doc = findDocument(type, slug);
+  const doc = findDocument(await loadDocuments(), type, slug);
   if (!doc) return {};
   return {
     title: `${formatReference(doc, lang)}: ${doc.title[lang]}`,
@@ -33,8 +34,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DocumentPage({ params }: Props) {
   const { lang, type, slug } = await params;
-  const doc = findDocument(type, slug);
-  if (!doc) notFound();
+  const documents = await loadDocuments();
+  const doc = findDocument(documents, type, slug);
+  if (!doc) {
+    // An older address without the authority: open the document, or list them if several match.
+    const matches = findByNumber(documents, type, slug);
+    if (matches.length === 1) redirect(`/${lang}/${keyOf(matches[0])}`);
+    if (matches.length > 1) redirect(`/${lang}/${type}?q=${slug.replace("-", "/")}`);
+    notFound();
+  }
   const t = getDictionary(lang);
 
   return (
@@ -54,7 +62,7 @@ export default async function DocumentPage({ params }: Props) {
       <h1 className="mt-2 max-w-4xl text-3xl font-bold sm:text-4xl">{doc.title[lang]}</h1>
       <p className="mt-3 mb-5 max-w-3xl text-lg text-muted">{doc.summary[lang]}</p>
       <PrintButton label={t.print} />
-      <StatusNotice doc={doc} lang={lang} />
+      <StatusNotice doc={doc} documents={documents} lang={lang} />
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside className="flex flex-col gap-8 lg:sticky lg:top-6 lg:self-start">
@@ -74,7 +82,7 @@ export default async function DocumentPage({ params }: Props) {
               />
             ))}
           </div>
-          <RelatedDocuments doc={doc} lang={lang} />
+          <RelatedDocuments doc={doc} documents={documents} lang={lang} />
         </div>
       </div>
     </Container>

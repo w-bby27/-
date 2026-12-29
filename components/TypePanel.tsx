@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { documentsOfType } from "@/lib/documents";
 import { formatNumber } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
 import type { DocType, Lang } from "@/lib/types";
 import { Icon } from "./Icon";
 import { TYPE_BG } from "./typeStyles";
 
-export function TypePanel({ type, lang }: { type: DocType; lang: Lang }) {
+type Props = { type: DocType; count: number; lang: Lang };
+
+export function TypePanel({ type, count, lang }: Props) {
   const { plural, intro } = getDictionary(lang).types[type];
   return (
     <Link
@@ -15,9 +16,7 @@ export function TypePanel({ type, lang }: { type: DocType; lang: Lang }) {
     >
       <span className="flex items-baseline justify-between gap-4">
         <span className="font-display text-2xl font-bold">{plural}</span>
-        <span className="text-4xl font-medium">
-          {formatNumber(documentsOfType(type).length, lang)}
-        </span>
+        <span className="text-4xl font-medium">{formatNumber(count, lang)}</span>
       </span>
       <span className="flex-1">{intro}</span>
       <Icon

@@ -1,3 +1,4 @@
+import { getDictionary, LANGS } from "./i18n";
 import type { LegalDoc } from "./types";
 
 export type Filters = { q: string; type: string; topic: string; year: string; status: string };
@@ -24,7 +25,8 @@ function haystack(doc: LegalDoc) {
     text = normalize(
       [
         ` ${doc.number}/${doc.year} `,
-        ...[doc.title, doc.summary, doc.issuer].flatMap((t) => [t.ar, t.en]),
+        ...[doc.title, doc.summary].flatMap((t) => [t.ar, t.en]),
+        ...LANGS.map((lang) => getDictionary(lang).issuers[doc.issuer]),
         ...doc.articles.flatMap((a) => [a.title.ar, a.title.en, a.body.ar, a.body.en]),
       ].join(" \n "),
     );

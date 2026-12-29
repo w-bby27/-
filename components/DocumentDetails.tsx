@@ -7,7 +7,7 @@ import { SectionTitle } from "./SectionTitle";
 export function DocumentDetails({ doc, lang }: { doc: LegalDoc; lang: Lang }) {
   const t = getDictionary(lang);
   const rows: [string, ReactNode][] = [
-    [t.issuer, doc.issuer[lang]],
+    [t.issuer, t.issuers[doc.issuer]],
     [t.topic, t.topics[doc.topic]],
     [t.issued, <DualDate key="issued" iso={doc.issued} lang={lang} />],
     [t.effective, <DualDate key="effective" iso={doc.effective} lang={lang} />],

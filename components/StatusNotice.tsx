@@ -5,13 +5,15 @@ import { getDictionary } from "@/lib/i18n";
 import type { Lang, LegalDoc } from "@/lib/types";
 import { STATUS_STYLE } from "./typeStyles";
 
+type Props = { doc: LegalDoc; documents: LegalDoc[]; lang: Lang };
+
 /** Warns that a document was amended or repealed, and links to the newer one. */
-export function StatusNotice({ doc, lang }: { doc: LegalDoc; lang: Lang }) {
+export function StatusNotice({ doc, documents, lang }: Props) {
   if (doc.status === "active") return null;
   const t = getDictionary(lang);
   const repealed = doc.status === "repealed";
   const kind = repealed ? "repeals" : "amends";
-  const newer = relationsOf(doc).filter((r) => r.reverse && r.kind === kind);
+  const newer = relationsOf(doc, documents).filter((r) => r.reverse && r.kind === kind);
 
   return (
     <div className={`mt-6 rounded-lg border-2 bg-surface p-4 ${STATUS_STYLE[doc.status]}`}>

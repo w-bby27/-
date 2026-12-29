@@ -1,4 +1,4 @@
-import type { DocType, Lang, RelationKind, Status, Topic } from "./types";
+import type { DocType, Issuer, Lang, RelationKind, Status, Topic } from "./types";
 
 export const LANGS: Lang[] = ["ar", "en"];
 export const DEFAULT_LANG: Lang = "ar";
@@ -53,10 +53,14 @@ type Dictionary = {
   notFoundTitle: string;
   notFoundText: string;
   backHome: string;
+  errorTitle: string;
+  errorText: string;
+  tryAgain: string;
   repealedNotice: string;
   amendedNotice: string;
   types: Record<DocType, { plural: string; single: string; intro: string }>;
   topics: Record<Topic, string>;
+  issuers: Record<Issuer, string>;
   statuses: Record<Status, string>;
   statusHelp: Record<Status, string>;
   relations: Record<RelationKind, string>;
@@ -114,6 +118,9 @@ const ar: Dictionary = {
   notFoundTitle: "الصفحة غير موجودة",
   notFoundText: "قد يكون الرابط غير صحيح. ابحث عن الوثيقة أو عد إلى الرئيسية.",
   backHome: "العودة إلى الرئيسية",
+  errorTitle: "تعذّر تحميل الوثائق",
+  errorText: "حدث خطأ أثناء تحميل الصفحة. حاول مرة أخرى بعد قليل.",
+  tryAgain: "إعادة المحاولة",
   repealedNotice: "هذه الوثيقة ملغاة ولم تعد سارية.",
   amendedNotice: "عُدّلت هذه الوثيقة. اقرأها مع التعديل.",
   types: {
@@ -139,6 +146,14 @@ const ar: Dictionary = {
     digital: "البيانات والخدمات الرقمية",
     environment: "البيئة",
     health: "الصحة",
+  },
+  issuers: {
+    legislative_council: "مجلس التشريع التجريبي",
+    labour_authority: "هيئة العمل التجريبية",
+    licensing_authority: "هيئة التراخيص التجريبية",
+    digital_authority: "هيئة الخدمات الرقمية التجريبية",
+    environment_authority: "هيئة البيئة التجريبية",
+    health_authority: "هيئة الصحة التجريبية",
   },
   statuses: { active: "سارٍ", amended: "معدّل", repealed: "ملغى" },
   statusHelp: {
@@ -232,6 +247,9 @@ const en: Dictionary = {
   notFoundTitle: "Page not found",
   notFoundText: "The link may be wrong. Search for the document or go back to the home page.",
   backHome: "Back to home",
+  errorTitle: "The documents could not be loaded",
+  errorText: "Something went wrong while loading this page. Try again in a moment.",
+  tryAgain: "Try again",
   repealedNotice: "This document has been repealed and is no longer in force.",
   amendedNotice: "This document has been amended. Read it together with the amendment.",
   types: {
@@ -257,6 +275,14 @@ const en: Dictionary = {
     digital: "Data and digital services",
     environment: "Environment",
     health: "Health",
+  },
+  issuers: {
+    legislative_council: "Demo Legislative Council",
+    labour_authority: "Demo Labour Authority",
+    licensing_authority: "Demo Licensing Authority",
+    digital_authority: "Demo Digital Services Authority",
+    environment_authority: "Demo Environment Authority",
+    health_authority: "Demo Health Authority",
   },
   statuses: { active: "In force", amended: "Amended", repealed: "Repealed" },
   statusHelp: {

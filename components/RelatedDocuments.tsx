@@ -6,8 +6,10 @@ import type { Lang, LegalDoc } from "@/lib/types";
 import { SectionTitle } from "./SectionTitle";
 import { TYPE_TEXT } from "./typeStyles";
 
-export function RelatedDocuments({ doc, lang }: { doc: LegalDoc; lang: Lang }) {
-  const relations = relationsOf(doc);
+type Props = { doc: LegalDoc; documents: LegalDoc[]; lang: Lang };
+
+export function RelatedDocuments({ doc, documents, lang }: Props) {
+  const relations = relationsOf(doc, documents);
   if (!relations.length) return null;
   const t = getDictionary(lang);
 

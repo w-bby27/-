@@ -1,6 +1,3 @@
-import { circulars } from "./data/circulars";
-import { decisions } from "./data/decisions";
-import { laws } from "./data/laws";
 import type { DocType, LegalDoc, RelationKind, Status, Topic } from "./types";
 
 export const DOC_TYPES: DocType[] = ["laws", "circulars", "decisions"];
@@ -10,32 +7,32 @@ export const STATUSES: Status[] = ["active", "amended", "repealed"];
 export const isDocType = (value: string): value is DocType =>
   (DOC_TYPES as string[]).includes(value);
 
-/** Every document, newest first. */
-export const documents: LegalDoc[] = [...laws, ...circulars, ...decisions].sort((a, b) =>
-  b.issued.localeCompare(a.issued),
-);
+type Reference = Pick<LegalDoc, "type" | "number" | "year" | "issuer">;
 
-export const slugOf = (doc: LegalDoc) => `${doc.number}-${doc.year}`;
-export const keyOf = (doc: LegalDoc) => `${doc.type}/${slugOf(doc)}`;
+/** Two authorities can use the same number in a year, so the address names the authority. */
+export const slugOf = (doc: Reference) =>
+  `${doc.number}-${doc.year}-${doc.issuer.replaceAll("_", "-")}`;
+export const keyOf = (doc: Reference) => `${doc.type}/${slugOf(doc)}`;
 
-const byKey = new Map(documents.map((doc) => [keyOf(doc), doc]));
+export const findDocument = (documents: LegalDoc[], type: string, slug: string) =>
+  documents.find((doc) => keyOf(doc) === `${type}/${slug}`);
 
-export const findDocument = (type: string, slug: string) => byKey.get(`${type}/${slug}`);
-
-export const documentsOfType = (type: DocType) => documents.filter((doc) => doc.type === type);
+/** Matches for an older address without the authority, such as "12-2024". */
+export const findByNumber = (documents: LegalDoc[], type: string, slug: string) =>
+  documents.filter((doc) => doc.type === type && `${doc.number}-${doc.year}` === slug);
 
 export type Relation = { kind: RelationKind; reverse: boolean; doc: LegalDoc };
 
 /** Links written on this document, plus links other documents make to it. */
-export function relationsOf(doc: LegalDoc): Relation[] {
-  const forward = (doc.relations ?? []).map(({ kind, to }) => {
-    const target = byKey.get(to);
-    if (!target) throw new Error(`${keyOf(doc)} points to missing document ${to}`);
-    return { kind, reverse: false, doc: target };
+export function relationsOf(doc: LegalDoc, documents: LegalDoc[]): Relation[] {
+  const key = keyOf(doc);
+  const forward = doc.relations.flatMap(({ kind, to }) => {
+    const target = documents.find((other) => keyOf(other) === to);
+    return target ? [{ kind, reverse: false, doc: target }] : [];
   });
   const backward = documents.flatMap((other) =>
-    (other.relations ?? [])
-      .filter(({ to }) => to === keyOf(doc))
+    other.relations
+      .filter(({ to }) => to === key)
       .map(({ kind }) => ({ kind, reverse: true, doc: other })),
   );
   return [...forward, ...backward];

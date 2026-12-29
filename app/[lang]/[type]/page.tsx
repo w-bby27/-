@@ -5,6 +5,7 @@ import { DocumentBrowser } from "@/components/DocumentBrowser";
 import { PageHeading } from "@/components/PageHeading";
 import { isDocType } from "@/lib/documents";
 import { getDictionary } from "@/lib/i18n";
+import { loadDocuments } from "@/lib/loadDocuments";
 import type { Lang } from "@/lib/types";
 
 type Props = { params: Promise<{ lang: Lang; type: string }> };
@@ -22,12 +23,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TypePage({ params }: Props) {
   const { lang, type } = await params;
   if (!isDocType(type)) notFound();
+  const documents = await loadDocuments();
   const { plural, intro } = getDictionary(lang).types[type];
 
   return (
     <Container>
       <PageHeading title={plural} text={intro} />
-      <DocumentBrowser key={type} lang={lang} type={type} />
+      <DocumentBrowser key={type} documents={documents} lang={lang} type={type} />
     </Container>
   );
 }

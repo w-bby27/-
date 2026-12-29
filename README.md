@@ -7,9 +7,11 @@ npm install
 npm run dev
 ```
 
+Before the first run, copy `.env.example` to `.env.local` and fill in the Supabase address and publishable key.
+
 Then open http://localhost:3000.
 
 - `app/[lang]`: the pages. `/ar/...` is Arabic, `/en/...` is English.
 - `components`: small reusable components.
 - `lib/i18n.ts`: interface text in both languages.
-- `lib/data`: the made-up laws, circulars and decisions.
+- `lib/loadDocuments.ts`: reads the made-up laws, circulars and decisions from Supabase.
