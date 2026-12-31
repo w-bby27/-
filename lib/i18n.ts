@@ -1,3 +1,4 @@
+import type { DocumentError } from "./documentDetails";
 import type { AuthError, Department, DocType, Issuer, Lang, RelationKind, Status, Topic } from "./types";
 
 export const LANGS: Lang[] = ["ar", "en"];
@@ -48,6 +49,7 @@ type Dictionary = {
   fullText: string;
   related: string;
   print: string;
+  openPdf: string;
   article: string;
   clause: string;
   notFoundTitle: string;
@@ -92,10 +94,63 @@ type Dictionary = {
     | "deleteText"
     | "deleteConfirm"
     | "cancel"
-    | "deleted",
+    | "deleted"
+    | "editProfile"
+    | "editProfileText"
+    | "emailFixed"
+    | "save"
+    | "saved",
     string
   > & { errors: Record<AuthError, string> };
   departments: Record<Department, string>;
+  manage: Record<
+    | "nav"
+    | "title"
+    | "text"
+    | "add"
+    | "addText"
+    | "edit"
+    | "editTitle"
+    | "editText"
+    | "draft"
+    | "drafts"
+    | "published"
+    | "noNumber"
+    | "basics"
+    | "number"
+    | "inArabic"
+    | "inEnglish"
+    | "docTitle"
+    | "summary"
+    | "pdf"
+    | "pdfHint"
+    | "choose"
+    | "articles"
+    | "articlesHint"
+    | "articleTitle"
+    | "articleText"
+    | "addArticle"
+    | "remove"
+    | "moveUp"
+    | "links"
+    | "linksHint"
+    | "linkKind"
+    | "linkTo"
+    | "addLink"
+    | "draftHint"
+    | "publish"
+    | "saveDraft"
+    | "saveChanges"
+    | "unpublish"
+    | "delete"
+    | "deleteTitle"
+    | "deleteText"
+    | "deleteConfirm"
+    | "donePublished"
+    | "doneDraft"
+    | "doneDeleted",
+    string
+  > & { errors: Record<DocumentError, string> };
   guideTitle: string;
   guideText: string;
   guideTypes: string;
@@ -144,6 +199,7 @@ const ar: Dictionary = {
   fullText: "النص الكامل",
   related: "وثائق مرتبطة",
   print: "طباعة",
+  openPdf: "ملف PDF",
   article: "مادة",
   clause: "بند",
   notFoundTitle: "الصفحة غير موجودة",
@@ -223,7 +279,7 @@ const ar: Dictionary = {
     wait: "يرجى الانتظار...",
     checkEmail: "أُنشئ حسابك. افتح الرابط المرسل إلى بريدك الإلكتروني، ثم سجّل الدخول.",
     profile: "الملف الشخصي",
-    profileText: "البيانات التي أدخلتها عند إنشاء الحساب.",
+    profileText: "بيانات حسابك في هذا الموقع.",
     noProfile: "لم نجد بيانات هذا الحساب. سجّل الخروج ثم الدخول مرة أخرى.",
     logOut: "تسجيل الخروج",
     deleteAccount: "حذف الحساب",
@@ -232,6 +288,11 @@ const ar: Dictionary = {
     deleteConfirm: "نعم، احذف حسابي",
     cancel: "إلغاء",
     deleted: "حُذف حسابك.",
+    editProfile: "تعديل البيانات",
+    editProfileText: "عدّل بياناتك ثم احفظها.",
+    emailFixed: "تسجّل الدخول بهذا البريد، ولا يمكن تغييره من هنا.",
+    save: "حفظ التعديلات",
+    saved: "حُفظت بياناتك.",
     errors: {
       name: "اكتب اسمك، بما لا يزيد على ١٠٠ حرف.",
       email: "اكتب بريدًا إلكترونيًا صحيحًا.",
@@ -254,6 +315,67 @@ const ar: Dictionary = {
     information_technology: "تقنية المعلومات",
     public_services: "الخدمات العامة",
     administration: "الشؤون الإدارية",
+  },
+  manage: {
+    nav: "إدارة",
+    title: "إدارة الوثائق",
+    text: "أضف القوانين والتعاميم والقرارات أو عدّلها. المسودات لا يراها إلا الموظفون المحددون.",
+    add: "إضافة وثيقة",
+    addText: "احفظها كمسودة لتكملها لاحقًا، أو انشرها ليراها الجميع.",
+    edit: "تعديل",
+    editTitle: "تعديل الوثيقة",
+    editText: "عدّل البيانات ثم احفظها.",
+    draft: "مسودة",
+    drafts: "المسودات",
+    published: "الوثائق المنشورة",
+    noNumber: "دون رقم",
+    basics: "البيانات الأساسية",
+    number: "الرقم",
+    inArabic: "بالعربية",
+    inEnglish: "بالإنجليزية",
+    docTitle: "العنوان",
+    summary: "الملخص",
+    pdf: "رابط ملف PDF (اختياري)",
+    pdfHint: "يبدأ بـ https://",
+    choose: "اختر من القائمة",
+    articles: "نص الوثيقة",
+    articlesHint: "أضف كل مادة أو بند على حدة، بالترتيب الذي سيظهر به.",
+    articleTitle: "العنوان",
+    articleText: "النص",
+    addArticle: "إضافة نص آخر",
+    remove: "إزالة",
+    moveUp: "نقل لأعلى",
+    links: "الارتباط بوثائق أخرى (اختياري)",
+    linksHint: "إذا كانت هذه الوثيقة تعدّل وثيقة أخرى أو تلغيها، فغيّر حالة تلك الوثيقة من صفحة تعديلها.",
+    linkKind: "هذه الوثيقة",
+    linkTo: "الوثيقة الأخرى",
+    addLink: "إضافة ارتباط",
+    draftHint: "تكفي المسودة عنوانًا بالعربية. أما النشر فيتطلب كل الحقول غير الاختيارية باللغتين.",
+    publish: "نشر",
+    saveDraft: "حفظ كمسودة",
+    saveChanges: "حفظ التعديلات",
+    unpublish: "إخفاء وحفظ كمسودة",
+    delete: "حذف الوثيقة",
+    deleteTitle: "هل تريد حذف هذه الوثيقة؟",
+    deleteText: "ستُحذف الوثيقة ونصها نهائيًا، ولا يمكن استرجاعها.",
+    deleteConfirm: "نعم، احذف الوثيقة",
+    donePublished: "نُشرت الوثيقة.",
+    doneDraft: "حُفظت المسودة.",
+    doneDeleted: "حُذفت الوثيقة.",
+    errors: {
+      required: "هذا الحقل مطلوب.",
+      number: "اكتب رقمًا صحيحًا أكبر من صفر.",
+      year: "اكتب سنة ميلادية من ١٩٠٠ إلى ٢٢٠٠.",
+      date: "اختر تاريخًا صحيحًا.",
+      url: "اكتب رابطًا كاملاً يبدأ بـ https://",
+      articles: "أضف مادة أو بندًا واحدًا على الأقل قبل النشر.",
+      check: "لم تُحفظ الوثيقة. صحّح الحقول المحددة ثم حاول مرة أخرى.",
+      duplicate: "توجد وثيقة من النوع نفسه لهذه الجهة بالرقم والسنة نفسيهما.",
+      linked: "لا يمكن حذفها لأن وثائق أخرى مرتبطة بها. أزل تلك الارتباطات أولاً.",
+      notAllowed: "لا يملك حسابك صلاحية تعديل الوثائق.",
+      missing: "الوثيقة أو إحدى الوثائق المرتبطة بها لم تعد موجودة.",
+      failed: "تعذّر إكمال الطلب. حاول مرة أخرى بعد قليل.",
+    },
   },
   guideTitle: "دليل قراءة الوثائق",
   guideText: "ما الفرق بين القانون والتعميم والقرار، وماذا تعني حالة كل وثيقة.",
@@ -324,6 +446,7 @@ const en: Dictionary = {
   fullText: "Full text",
   related: "Related documents",
   print: "Print",
+  openPdf: "PDF file",
   article: "Article",
   clause: "Clause",
   notFoundTitle: "Page not found",
@@ -403,7 +526,7 @@ const en: Dictionary = {
     wait: "Please wait...",
     checkEmail: "Your account is created. Open the link sent to your email, then sign in.",
     profile: "Profile",
-    profileText: "The details you gave when you signed up.",
+    profileText: "Your account details on this site.",
     noProfile: "We could not find this account's details. Log out, then sign in again.",
     logOut: "Log out",
     deleteAccount: "Delete account",
@@ -412,6 +535,11 @@ const en: Dictionary = {
     deleteConfirm: "Yes, delete my account",
     cancel: "Cancel",
     deleted: "Your account was deleted.",
+    editProfile: "Edit details",
+    editProfileText: "Change your details, then save.",
+    emailFixed: "You sign in with this email. It can't be changed here.",
+    save: "Save changes",
+    saved: "Your details are saved.",
     errors: {
       name: "Enter your name, up to 100 characters.",
       email: "Enter a valid email address.",
@@ -434,6 +562,67 @@ const en: Dictionary = {
     information_technology: "Information Technology",
     public_services: "Public Services",
     administration: "Administration",
+  },
+  manage: {
+    nav: "Manage",
+    title: "Manage documents",
+    text: "Add or change laws, circulars and decisions. Only chosen staff can see drafts.",
+    add: "Add a document",
+    addText: "Save it as a draft to finish later, or publish it for everyone to see.",
+    edit: "Edit",
+    editTitle: "Edit document",
+    editText: "Change the details, then save.",
+    draft: "Draft",
+    drafts: "Drafts",
+    published: "Published documents",
+    noNumber: "No number",
+    basics: "Main details",
+    number: "Number",
+    inArabic: "in Arabic",
+    inEnglish: "in English",
+    docTitle: "Title",
+    summary: "Summary",
+    pdf: "PDF link (optional)",
+    pdfHint: "Starts with https://",
+    choose: "Choose from the list",
+    articles: "Document text",
+    articlesHint: "Add each article or clause on its own, in the order it should appear.",
+    articleTitle: "Heading",
+    articleText: "Text",
+    addArticle: "Add more text",
+    remove: "Remove",
+    moveUp: "Move up",
+    links: "Links to other documents (optional)",
+    linksHint: "If this document amends or repeals another one, change that document's status on its own edit page.",
+    linkKind: "This document",
+    linkTo: "The other document",
+    addLink: "Add a link",
+    draftHint: "A draft only needs an Arabic title. Publishing needs every field that isn't optional, in both languages.",
+    publish: "Publish",
+    saveDraft: "Save as draft",
+    saveChanges: "Save changes",
+    unpublish: "Hide and save as draft",
+    delete: "Delete document",
+    deleteTitle: "Delete this document?",
+    deleteText: "The document and its text will be deleted for good. This cannot be undone.",
+    deleteConfirm: "Yes, delete the document",
+    donePublished: "The document is published.",
+    doneDraft: "The draft is saved.",
+    doneDeleted: "The document was deleted.",
+    errors: {
+      required: "This field is required.",
+      number: "Enter a whole number above zero.",
+      year: "Enter a year from 1900 to 2200.",
+      date: "Choose a valid date.",
+      url: "Enter a full link that starts with https://",
+      articles: "Add at least one article or clause before publishing.",
+      check: "The document was not saved. Correct the marked fields, then try again.",
+      duplicate: "This authority already has a document of this type with the same number and year.",
+      linked: "It can't be deleted because other documents link to it. Remove those links first.",
+      notAllowed: "Your account isn't allowed to change documents.",
+      missing: "The document, or one it links to, no longer exists.",
+      failed: "That did not work. Try again in a moment.",
+    },
   },
   guideTitle: "How to read the documents",
   guideText: "How a law, a circular and a decision differ, and what each status means.",

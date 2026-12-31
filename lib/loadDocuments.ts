@@ -17,6 +17,7 @@ type DocumentRow = {
   summary_en: string;
   issued_on: string;
   effective_on: string;
+  pdf_url: string | null;
   articles: { title_ar: string; title_en: string; body_ar: string; body_en: string }[];
 };
 
@@ -30,7 +31,7 @@ export const loadDocuments = cache(async (): Promise<LegalDoc[]> => {
       .from("documents")
       .select(
         `id, type, number, year, topic, status, issuer, title_ar, title_en,
-        summary_ar, summary_en, issued_on, effective_on,
+        summary_ar, summary_en, issued_on, effective_on, pdf_url,
         articles (title_ar, title_en, body_ar, body_en)`,
       )
       .eq("is_published", true)
@@ -49,6 +50,7 @@ export const loadDocuments = cache(async (): Promise<LegalDoc[]> => {
   const keys = new Map(documents.data.map((row) => [row.id, keyOf(row)]));
 
   return documents.data.map((row) => ({
+    id: row.id,
     type: row.type,
     number: row.number,
     year: row.year,
@@ -59,6 +61,7 @@ export const loadDocuments = cache(async (): Promise<LegalDoc[]> => {
     summary: { ar: row.summary_ar, en: row.summary_en },
     issued: row.issued_on,
     effective: row.effective_on,
+    pdf: row.pdf_url,
     articles: row.articles.map((article) => ({
       title: { ar: article.title_ar, en: article.title_en },
       body: { ar: article.body_ar, en: article.body_en },

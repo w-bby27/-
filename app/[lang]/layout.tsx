@@ -6,6 +6,7 @@ import { DemoNotice } from "@/components/DemoNotice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { dirOf, getDictionary, isLang, LANGS } from "@/lib/i18n";
+import { isEditor } from "@/lib/loadManaged";
 import "../globals.css";
 
 const plex = IBM_Plex_Sans_Arabic({
@@ -47,7 +48,7 @@ export default async function RootLayout({ children, params }: Props) {
           {getDictionary(lang).skip}
         </a>
         <DemoNotice lang={lang} />
-        <SiteHeader lang={lang} />
+        <SiteHeader lang={lang} canEdit={await isEditor()} />
         <main id="main" className="pb-16">
           {children}
         </main>

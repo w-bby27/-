@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ActionLink } from "@/components/ActionLink";
 import { ArticleText } from "@/components/ArticleText";
 import { Container } from "@/components/Container";
 import { ContentsList } from "@/components/ContentsList";
@@ -15,6 +16,7 @@ import { findByNumber, findDocument, keyOf } from "@/lib/documents";
 import { formatReference } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
 import { loadDocuments } from "@/lib/loadDocuments";
+import { isEditor } from "@/lib/loadManaged";
 import type { Lang } from "@/lib/types";
 
 type Props = { params: Promise<{ lang: Lang; type: string; slug: string }> };
@@ -61,7 +63,13 @@ export default async function DocumentPage({ params }: Props) {
       </div>
       <h1 className="mt-2 max-w-4xl text-3xl font-bold sm:text-4xl">{doc.title[lang]}</h1>
       <p className="mt-3 mb-5 max-w-3xl text-lg text-muted">{doc.summary[lang]}</p>
-      <PrintButton label={t.print} />
+      <div className="flex flex-wrap gap-3">
+        <PrintButton label={t.print} />
+        {doc.pdf && <ActionLink href={doc.pdf} label={t.openPdf} newTab />}
+        {(await isEditor()) && (
+          <ActionLink href={`/${lang}/manage/${doc.id}`} label={t.manage.edit} />
+        )}
+      </div>
       <StatusNotice doc={doc} documents={documents} lang={lang} />
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
@@ -74,7 +82,7 @@ export default async function DocumentPage({ params }: Props) {
           <div className="mt-3 rounded-lg border border-line bg-surface print:border-0">
             {doc.articles.map((article, index) => (
               <ArticleText
-                key={article.title.en}
+                key={index}
                 article={article}
                 index={index}
                 type={doc.type}

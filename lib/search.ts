@@ -1,3 +1,4 @@
+import { toLatinDigits } from "./digits";
 import { getDictionary, LANGS } from "./i18n";
 import type { LegalDoc } from "./types";
 
@@ -7,13 +8,12 @@ export const EMPTY_FILTERS: Filters = { q: "", type: "", topic: "", year: "", st
 
 /** Makes Arabic spelling variants, digits and letter case compare as equal. */
 export const normalize = (text: string) =>
-  text
+  toLatinDigits(text)
     .toLowerCase()
     .replace(/[\u064B-\u0652\u0640]/g, "")
     .replace(/[أإآ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/ة/g, "ه")
-    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
     .replace(/\s*\/\s*/g, "/")
     .trim();
 

@@ -32,6 +32,7 @@ export type RelationKind = "explains" | "implements" | "amends" | "repeals";
 export type Article = { title: Text; body: Text };
 
 export type LegalDoc = {
+  id: number;
   type: DocType;
   number: number;
   year: number;
@@ -43,6 +44,8 @@ export type LegalDoc = {
   /** ISO dates, e.g. 2024-05-12 */
   issued: string;
   effective: string;
+  /** Web address of the original document, when there is one. */
+  pdf: string | null;
   articles: Article[];
   /** "to" is the other document's key, see keyOf. */
   relations: { kind: RelationKind; to: string }[];

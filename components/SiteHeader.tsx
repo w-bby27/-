@@ -11,7 +11,9 @@ import { Icon } from "./Icon";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { NavLinks } from "./NavLinks";
 
-export function SiteHeader({ lang }: { lang: Lang }) {
+type Props = { lang: Lang; canEdit: boolean };
+
+export function SiteHeader({ lang, canEdit }: Props) {
   const t = getDictionary(lang);
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -31,7 +33,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         </Link>
         {showNav && (
           <nav aria-label={t.mainNav} className="hidden lg:block">
-            <NavLinks lang={lang} />
+            <NavLinks lang={lang} canEdit={canEdit} />
           </nav>
         )}
         <LanguageSwitch lang={lang} />
@@ -56,7 +58,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           className="border-t border-line lg:hidden"
         >
           <Container className="py-2">
-            <NavLinks lang={lang} vertical onNavigate={close} />
+            <NavLinks lang={lang} canEdit={canEdit} vertical onNavigate={close} />
           </Container>
         </nav>
       )}

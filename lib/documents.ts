@@ -1,8 +1,18 @@
-import type { DocType, LegalDoc, RelationKind, Status, Topic } from "./types";
+import type { DocType, Issuer, LegalDoc, RelationKind, Status, Topic } from "./types";
 
 export const DOC_TYPES: DocType[] = ["laws", "circulars", "decisions"];
 export const TOPICS: Topic[] = ["labour", "business", "digital", "environment", "health"];
 export const STATUSES: Status[] = ["active", "amended", "repealed"];
+
+export const ISSUERS: Issuer[] = [
+  "legislative_council",
+  "labour_authority",
+  "licensing_authority",
+  "digital_authority",
+  "environment_authority",
+  "health_authority",
+];
+export const RELATION_KINDS: RelationKind[] = ["explains", "implements", "amends", "repeals"];
 
 export const isDocType = (value: string): value is DocType =>
   (DOC_TYPES as string[]).includes(value);

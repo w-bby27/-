@@ -16,7 +16,7 @@ export function ArticleText({ article, index, type, lang }: Props) {
         </span>
         {article.title[lang]}
       </h3>
-      <p className="mt-2 max-w-[65ch] text-lg leading-loose">{article.body[lang]}</p>
+      <p className="mt-2 max-w-[65ch] text-lg leading-loose whitespace-pre-line">{article.body[lang]}</p>
     </section>
   );
 }

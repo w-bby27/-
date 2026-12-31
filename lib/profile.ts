@@ -14,4 +14,6 @@ export type Profile = {
   department: Department;
   date_of_birth: string;
   phone: string;
+  /** May add, change and delete documents. */
+  can_edit: boolean;
 };

@@ -4,8 +4,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { safeNext } from "./authPaths";
 import { DEFAULT_LANG, isLang } from "./i18n";
-import { checkSignUp, cleanPhone, type SignUpValues } from "./signUpDetails";
-import { getSupabase } from "./supabase";
+import {
+  checkProfile,
+  checkSignUp,
+  cleanPhone,
+  type ProfileField,
+  type ProfileValues,
+  type SignUpValues,
+} from "./signUpDetails";
+import { getAccount, getSupabase } from "./supabase";
 import type { AuthError, SignUpField } from "./types";
 
 export type SignInState = { email: string; error?: AuthError };
@@ -16,7 +23,19 @@ export type SignUpState = {
   checkEmail?: boolean;
 };
 
+export type ProfileState = {
+  values: ProfileValues;
+  errors: Partial<Record<ProfileField, AuthError>>;
+  error?: AuthError;
+};
+
 const read = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
+const readProfile = (form: FormData): ProfileValues => ({
+  name: read(form, "name"),
+  department: read(form, "department"),
+  dob: read(form, "dob"),
+  phone: read(form, "phone"),
+});
 const langOf = (value: string) => (isLang(value) ? value : DEFAULT_LANG);
 
 /** Turns Supabase's error codes into messages we can translate. */
@@ -66,13 +85,7 @@ export async function signUp(
   form: FormData,
 ): Promise<SignUpState> {
   const lang = langOf(langValue);
-  const values: SignUpValues = {
-    name: read(form, "name"),
-    email: read(form, "email"),
-    department: read(form, "department"),
-    dob: read(form, "dob"),
-    phone: read(form, "phone"),
-  };
+  const values: SignUpValues = { ...readProfile(form), email: read(form, "email") };
   const password = String(form.get("password") ?? "");
   const errors = checkSignUp(values, password);
   if (Object.keys(errors).length) return { values, errors };
@@ -101,16 +114,43 @@ export async function signUp(
   redirect(safeNext(next, lang));
 }
 
+export async function updateProfile(
+  langValue: string,
+  _state: ProfileState,
+  form: FormData,
+): Promise<ProfileState> {
+  const lang = langOf(langValue);
+  const values = readProfile(form);
+  const errors = checkProfile(values);
+  if (Object.keys(errors).length) return { values, errors };
+
+  const account = await getAccount();
+  if (!account) redirect(`/${lang}/sign-in`);
+  const { data, error } = await (await getSupabase())
+    .from("profiles")
+    .update({
+      full_name: values.name,
+      department: values.department,
+      date_of_birth: values.dob,
+      phone: cleanPhone(values.phone),
+    })
+    .eq("id", account.id)
+    .select("id");
+  if (error || !data.length) return { values, errors: {}, error: "failed" };
+  revalidatePath("/", "layout");
+  redirect(`/${lang}/profile?saved=1`);
+}
+
 export async function signOut(langValue: string) {
   await (await getSupabase()).auth.signOut({ scope: "local" });
   revalidatePath("/", "layout");
   redirect(`/${langOf(langValue)}/sign-in`);
 }
 
-export async function deleteAccount(langValue: string): Promise<{ failed: boolean }> {
+export async function deleteAccount(langValue: string): Promise<{ error?: AuthError }> {
   const supabase = await getSupabase();
   const { error } = await supabase.rpc("delete_own_account");
-  if (error) return { failed: true };
+  if (error) return { error: "failed" };
   await supabase.auth.signOut({ scope: "local" });
   revalidatePath("/", "layout");
   redirect(`/${langOf(langValue)}/sign-in?deleted=1`);
