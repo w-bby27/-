@@ -1,4 +1,4 @@
-import type { DocType, Issuer, Lang, RelationKind, Status, Topic } from "./types";
+import type { AuthError, Department, DocType, Issuer, Lang, RelationKind, Status, Topic } from "./types";
 
 export const LANGS: Lang[] = ["ar", "en"];
 export const DEFAULT_LANG: Lang = "ar";
@@ -65,6 +65,37 @@ type Dictionary = {
   statusHelp: Record<Status, string>;
   relations: Record<RelationKind, string>;
   reverseRelations: Record<RelationKind, string>;
+  auth: Record<
+    | "signIn"
+    | "signUp"
+    | "signInText"
+    | "signUpText"
+    | "noAccount"
+    | "haveAccount"
+    | "name"
+    | "email"
+    | "password"
+    | "department"
+    | "dob"
+    | "phone"
+    | "choose"
+    | "passwordHint"
+    | "phoneHint"
+    | "wait"
+    | "checkEmail"
+    | "profile"
+    | "profileText"
+    | "noProfile"
+    | "logOut"
+    | "deleteAccount"
+    | "deleteTitle"
+    | "deleteText"
+    | "deleteConfirm"
+    | "cancel"
+    | "deleted",
+    string
+  > & { errors: Record<AuthError, string> };
+  departments: Record<Department, string>;
   guideTitle: string;
   guideText: string;
   guideTypes: string;
@@ -172,6 +203,57 @@ const ar: Dictionary = {
     implements: "ينفّذه",
     amends: "عدّله",
     repeals: "ألغاه",
+  },
+  auth: {
+    signIn: "تسجيل الدخول",
+    signUp: "إنشاء حساب",
+    signInText: "سجّل الدخول لتصفح القوانين والتعاميم والقرارات.",
+    signUpText: "هذا موقع تجريبي، فاستخدم بيانات وهمية لا بياناتك الحقيقية.",
+    noAccount: "ليس لديك حساب؟",
+    haveAccount: "لديك حساب؟",
+    name: "الاسم",
+    email: "البريد الإلكتروني",
+    password: "كلمة المرور",
+    department: "الإدارة",
+    dob: "تاريخ الميلاد",
+    phone: "رقم الهاتف",
+    choose: "اختر الإدارة",
+    passwordHint: "٨ أحرف على الأقل.",
+    phoneHint: "من ٨ إلى ١٥ رقمًا.",
+    wait: "يرجى الانتظار...",
+    checkEmail: "أُنشئ حسابك. افتح الرابط المرسل إلى بريدك الإلكتروني، ثم سجّل الدخول.",
+    profile: "الملف الشخصي",
+    profileText: "البيانات التي أدخلتها عند إنشاء الحساب.",
+    noProfile: "لم نجد بيانات هذا الحساب. سجّل الخروج ثم الدخول مرة أخرى.",
+    logOut: "تسجيل الخروج",
+    deleteAccount: "حذف الحساب",
+    deleteTitle: "هل تريد حذف حسابك؟",
+    deleteText: "سيُحذف حسابك وبيانات ملفك الشخصي نهائيًا، ولا يمكن استرجاعها.",
+    deleteConfirm: "نعم، احذف حسابي",
+    cancel: "إلغاء",
+    deleted: "حُذف حسابك.",
+    errors: {
+      name: "اكتب اسمك، بما لا يزيد على ١٠٠ حرف.",
+      email: "اكتب بريدًا إلكترونيًا صحيحًا.",
+      password: "استخدم ٨ أحرف على الأقل.",
+      department: "اختر إدارة من القائمة.",
+      dob: "اختر تاريخًا صحيحًا في الماضي.",
+      phone: "اكتب رقمًا من ٨ إلى ١٥ خانة.",
+      wrong: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      unconfirmed: "أكّد بريدك الإلكتروني أولاً من الرابط المرسل إليك.",
+      taken: "يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول بدلاً من ذلك.",
+      weak: "كلمة المرور سهلة التخمين. اختر كلمة أقوى.",
+      tooMany: "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.",
+      failed: "تعذّر إكمال الطلب. حاول مرة أخرى بعد قليل.",
+    },
+  },
+  departments: {
+    legal_affairs: "الشؤون القانونية",
+    human_resources: "الموارد البشرية",
+    finance: "المالية",
+    information_technology: "تقنية المعلومات",
+    public_services: "الخدمات العامة",
+    administration: "الشؤون الإدارية",
   },
   guideTitle: "دليل قراءة الوثائق",
   guideText: "ما الفرق بين القانون والتعميم والقرار، وماذا تعني حالة كل وثيقة.",
@@ -301,6 +383,57 @@ const en: Dictionary = {
     implements: "Implemented by",
     amends: "Amended by",
     repeals: "Repealed by",
+  },
+  auth: {
+    signIn: "Sign in",
+    signUp: "Sign up",
+    signInText: "Sign in to browse the laws, circulars and decisions.",
+    signUpText: "This is a demo site, so use made-up details, not your real ones.",
+    noAccount: "No account yet?",
+    haveAccount: "Already have an account?",
+    name: "Name",
+    email: "Email",
+    password: "Password",
+    department: "Department",
+    dob: "Date of birth",
+    phone: "Phone number",
+    choose: "Choose a department",
+    passwordHint: "At least 8 characters.",
+    phoneHint: "8 to 15 digits.",
+    wait: "Please wait...",
+    checkEmail: "Your account is created. Open the link sent to your email, then sign in.",
+    profile: "Profile",
+    profileText: "The details you gave when you signed up.",
+    noProfile: "We could not find this account's details. Log out, then sign in again.",
+    logOut: "Log out",
+    deleteAccount: "Delete account",
+    deleteTitle: "Delete your account?",
+    deleteText: "Your account and profile details will be deleted for good. This cannot be undone.",
+    deleteConfirm: "Yes, delete my account",
+    cancel: "Cancel",
+    deleted: "Your account was deleted.",
+    errors: {
+      name: "Enter your name, up to 100 characters.",
+      email: "Enter a valid email address.",
+      password: "Use at least 8 characters.",
+      department: "Choose a department from the list.",
+      dob: "Choose a valid date in the past.",
+      phone: "Enter a number with 8 to 15 digits.",
+      wrong: "The email or password is not correct.",
+      unconfirmed: "First confirm your email from the link sent to you.",
+      taken: "An account with this email already exists. Sign in instead.",
+      weak: "This password is too easy to guess. Choose a stronger one.",
+      tooMany: "Too many tries. Wait a little, then try again.",
+      failed: "That did not work. Try again in a moment.",
+    },
+  },
+  departments: {
+    legal_affairs: "Legal Affairs",
+    human_resources: "Human Resources",
+    finance: "Finance",
+    information_technology: "Information Technology",
+    public_services: "Public Services",
+    administration: "Administration",
   },
   guideTitle: "How to read the documents",
   guideText: "How a law, a circular and a decision differ, and what each status means.",

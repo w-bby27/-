@@ -11,6 +11,22 @@ export type Issuer =
   | "digital_authority"
   | "environment_authority"
   | "health_authority";
+export type Department =
+  | "legal_affairs"
+  | "human_resources"
+  | "finance"
+  | "information_technology"
+  | "public_services"
+  | "administration";
+export type SignUpField = "name" | "email" | "password" | "department" | "dob" | "phone";
+export type AuthError =
+  | SignUpField
+  | "wrong"
+  | "unconfirmed"
+  | "taken"
+  | "weak"
+  | "tooMany"
+  | "failed";
 export type RelationKind = "explains" | "implements" | "amends" | "repeals";
 
 export type Article = { title: Text; body: Text };

@@ -24,7 +24,7 @@ type LinkRow = { from_document_id: number; kind: RelationKind; to_document_id: n
 
 /** Every published document, newest first. Asks Supabase once per page view. */
 export const loadDocuments = cache(async (): Promise<LegalDoc[]> => {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   const [documents, links] = await Promise.all([
     supabase
       .from("documents")

@@ -14,4 +14,6 @@ Then open http://localhost:3000.
 - `app/[lang]`: the pages. `/ar/...` is Arabic, `/en/...` is English.
 - `components`: small reusable components.
 - `lib/i18n.ts`: interface text in both languages.
+- `proxy.ts`: picks the language and sends visitors to sign in first.
+- `lib/authActions.ts`: sign up, sign in, log out and delete account, using Supabase.
 - `lib/loadDocuments.ts`: reads the made-up laws, circulars and decisions from Supabase.

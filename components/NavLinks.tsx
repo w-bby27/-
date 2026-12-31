@@ -15,6 +15,7 @@ export function NavLinks({ lang, vertical = false, onNavigate }: Props) {
     ...DOC_TYPES.map((type) => ({ href: `/${lang}/${type}`, label: t.types[type].plural })),
     { href: `/${lang}/search`, label: t.search },
     { href: `/${lang}/guide`, label: t.guide },
+    { href: `/${lang}/profile`, label: t.auth.profile },
   ];
 
   return (
